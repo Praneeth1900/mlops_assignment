@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-/tmp/ppeddire-podman-config}"
+mkdir -p "${XDG_CONFIG_HOME}"
+
+exec "${SCRIPT_DIR}/.venv/bin/podman-compose" "$@"
