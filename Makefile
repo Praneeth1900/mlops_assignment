@@ -1,10 +1,13 @@
 PYTHONPATH_EXPORT=PYTHONPATH=src:.
 
-.PHONY: install lint test train up down logs predict clean
+.PHONY: install data lint test train up down logs predict clean
 
 install:
 	python3 -m venv .venv
 	. .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.txt
+
+data:
+	bash scripts/download_dataset.sh
 
 lint:
 	. .venv/bin/activate && $(PYTHONPATH_EXPORT) ruff check .

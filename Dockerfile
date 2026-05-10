@@ -9,16 +9,17 @@ WORKDIR /app
 COPY requirements.txt /app/requirements.txt
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
+RUN mkdir -p /app/artifacts/models /app/artifacts/reports /app/artifacts/mlruns
+COPY artifacts/models/heart_disease_pipeline.joblib /app/artifacts/models/heart_disease_pipeline.joblib
 COPY src /app/src
 COPY api /app/api
 
-# Model artifacts are mounted at runtime (compose volume / k8s volume)
-# rather than baked into the image, so the same image can serve any
-# trained model without a rebuild.
-RUN mkdir -p /app/artifacts/models /app/artifacts/reports /app/artifacts/mlruns
+# The committed model is a fallback for isolated Docker/Kubernetes runs.
+# Compose can still mount a freshly trained or CI-published model over it.
 
 RUN useradd --create-home --uid 10001 appuser \
-    && chown -R appuser:appuser /app/artifacts
+    && chown -R appuser:appuser /app/artifacts /app/src /app/api \
+    && chmod -R u=rwX,go=rX /app/artifacts /app/src /app/api
 USER appuser
 
 ENV PYTHONPATH=/app/src \

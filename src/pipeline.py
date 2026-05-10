@@ -68,6 +68,22 @@ def _make_mlruns_portable(mlruns_dir) -> None:
             path.write_text(new_text, encoding="utf-8")
 
 
+def _make_mlruns_local(mlruns_dir) -> None:
+    """Rewrite portable MLflow artifact paths back to this workspace before training."""
+    host_uri = mlruns_dir.resolve().as_uri()
+    container_uri = "file:///mlruns"
+
+    for path in mlruns_dir.rglob("*"):
+        if not path.is_file() or path.name not in {"meta.yaml", "MLmodel"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if container_uri in text:
+            path.write_text(text.replace(container_uri, host_uri), encoding="utf-8")
+
+
 def main() -> None:
     logging.basicConfig(
         level=logging.INFO,
@@ -85,6 +101,7 @@ def main() -> None:
     from eda import run_eda_and_save_artifacts
     from train import train_and_select_model
 
+    _make_mlruns_local(MLRUNS_DIR)
     cleaned_df = build_clean_dataset(RAW_DATA_FILE, CLEAN_DATA_FILE)
     run_eda_and_save_artifacts(cleaned_df, REPORTS_DIR)
     train_results = train_and_select_model(

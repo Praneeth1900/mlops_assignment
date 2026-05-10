@@ -22,9 +22,10 @@ Prometheus, Alertmanager, and Grafana online.
 
 ## Submission
 
-- **Source code**: this repository
-- **Final written report (.docx)**: <add Google Drive link here>
-- **Demo video / screenshots**: <add Google Drive link here>
+- **Source code**: https://github.com/Praneeth1900/mlops_assignment
+- **Final written report**: `docs/final_report.md` and `docs/final_report.docx`
+- **Demo video script**: `docs/demo_video_script.md`
+- **Screenshot checklist**: `screenshots/README.md`
 
 ## Architecture
 
@@ -48,8 +49,8 @@ Prerequisites: `podman` + `podman compose` (or Docker), Python 3.11
 only if you want to retrain locally.
 
 ```bash
-git clone https://github.com/shreyas1925/mlops-assignment.git
-cd mlops-assignment
+git clone https://github.com/Praneeth1900/mlops_assignment.git
+cd mlops_assignment
 podman compose up -d --build
 ```
 
@@ -68,6 +69,17 @@ Smoke test:
 ```bash
 bash scripts/test_predict.sh
 ```
+
+## Data Acquisition
+
+The Cleveland dataset can be refreshed from UCI with:
+
+```bash
+bash scripts/download_dataset.sh
+```
+
+The script writes to `datasets/processed.cleveland.data`. A copy is committed
+for offline demos and CI repeatability.
 
 ## How The Model Gets Into The Container
 
@@ -88,8 +100,9 @@ api container loads it on startup
 
 The `model-puller` service in `compose.yml` is best-effort. If GitHub is
 unreachable (offline demo) or no release has been published yet, the API
-falls back to the `.joblib` committed in `artifacts/models/`. The demo
-never breaks.
+uses the fallback `.joblib` baked into the image from `artifacts/models/`.
+The mounted `artifacts/models/` directory still overrides that fallback when
+a refreshed model is available.
 
 ## Live Demo Walkthrough (~6 minutes)
 
@@ -135,7 +148,7 @@ git commit -m "demo: new patient cohort"
 git push
 ```
 
-Open `https://github.com/shreyas1925/mlops-assignment/actions` and watch
+Open `https://github.com/Praneeth1900/mlops_assignment/actions` and watch
 the workflow run live. Once green, a new `model-N` release appears.
 
 Screenshots:

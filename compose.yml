@@ -20,8 +20,9 @@ services:
     image: docker.io/alpine:3.20
     container_name: heart-model-puller
     user: "0:0"
+    network_mode: host
     environment:
-      GITHUB_REPO: shreyas1925/mlops-assignment
+      GITHUB_REPO: Praneeth1900/mlops_assignment
       MODEL_ASSET_NAME: heart_disease_pipeline.joblib
     volumes:
       - ./artifacts/models:/out

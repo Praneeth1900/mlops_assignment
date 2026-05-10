@@ -2,7 +2,10 @@
 .venv
 __pycache__
 *.pyc
-artifacts
+artifacts/*
+!artifacts/models/
+artifacts/models/*
+!artifacts/models/heart_disease_pipeline.joblib
 tests
 screenshots
 .github
